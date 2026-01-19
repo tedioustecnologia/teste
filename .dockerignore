@@ -1,0 +1,15 @@
+**/bin
+**/obj
+.dockerignore
+.env
+.git
+.gitignore
+.vscode
+docker-compose*.yml
+README.md
+LICENSE
+*.sln
+*.suo
+*.user
+*.bak
+*.log

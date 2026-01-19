@@ -1,0 +1,136 @@
+version: '3.8'
+
+networks:
+  order-service-network:
+    driver: bridge
+
+services:
+  sql-server:
+    image: mcr.microsoft.com/mssql/server:2019-CU18-ubuntu-20.04
+    container_name: sql-server
+    environment:
+      SA_PASSWORD: "Geo73005200"
+      ACCEPT_EULA: "Y"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    networks:
+      - order-service-network
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P 'Geo73005200' -Q 'SELECT 1' -b -o /dev/null"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    labels:
+      - "com.orderservice.description=SQL Server database for write model"
+
+  mongodb:
+    image: mongo:latest
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - order-service-network
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+    labels:
+      - "com.orderservice.description=MongoDB database for read model"
+
+  mongo-express:
+    image: mongo-express:latest
+    container_name: mongo-express
+    ports:
+      - "8081:8081"
+    networks:
+      - order-service-network
+    depends_on:
+      - mongodb
+    labels:
+      - "com.orderservice.description=MongoDB web interface"_MONGODB_URL: "mongodb://mongodb:27017"
+      ME_CONFIG_BASICAUTH_USERNAME: "admin"
+      ME_CONFIG_BASICAUTH_PASSWORD: "admin123"
+    depends_on:
+      - mongodb
+
+  rabbitmq:
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - order-service-network
+    healthcheck:
+      test: rabbitmq-diagnostics -q ping
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+    labels:
+      - "com.orderservice.description=RabbitMQ message broker"agnostics -q ping
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+
+  order-service-api:
+    build:
+      context: .
+      dockerfile: src/OrderService.WebApi/Dockerfile
+    container_name: order-service-api
+      ASPNETCORE_ENVIRONMENT: "Production"
+      ConnectionStrings__DefaultConnection: "Server=sql-server;Database=OrderServiceDb;User Id=sa;Password=Geo73005200;TrustServerCertificate=True"
+      MongoDbSettings__ConnectionString: "mongodb://mongodb:27017"
+      MongoDbSettings__DatabaseName: "OrderServiceReadDb"
+      RabbitMQSettings__HostName: "rabbitmq"
+    networks:
+      - order-service-network
+    depends_on:
+      sql-server:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    labels:
+      - "com.orderservice.description=Order Service REST API"
+      - "com.orderservice.version=1.0"
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+      DOTNET_ENVIRONMENT: "Production"
+      ConnectionStrings__DefaultConnection: "Server=sql-server;Database=OrderServiceDb;User Id=sa;Password=Geo73005200;TrustServerCertificate=True"
+      MongoDbSettings__ConnectionString: "mongodb://mongodb:27017"
+      MongoDbSettings__DatabaseName: "OrderServiceReadDb"
+      RabbitMQSettings__HostName: "rabbitmq"
+    networks:
+      - order-service-network
+    depends_on:
+      sql-server:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: on-failure
+    labels:
+      - "com.orderservice.description=Projection worker for CQRS read model"
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: on-failure
+
+volumes:
+  sqlserver_data:
+  mongodb_data:
+  rabbitmq_data:
