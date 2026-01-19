@@ -270,45 +270,4 @@ teste_engenheiro_backend/
 └── README.md
 ```
 
-## 📚 Documentação Adicional
 
-- **Configurações de Banco de Dados**: Consulte [DATABASE_CONNECTIONS.md](DATABASE_CONNECTIONS.md)
-- **API Documentation**: Acesse http://localhost:8080 após iniciar a aplicação
-- **RabbitMQ Queues**: http://localhost:15672/#/queues
-
-## ✅ Critérios de Avaliação Atendidos
-
-- ✅ **Clean Architecture** - Separação clara de camadas
-- ✅ **DDD** - Entidades ricas com comportamento
-- ✅ **CQRS** - Write (SQL Server) e Read (MongoDB) separados
-- ✅ **Event Sourcing** - Eventos publicados via RabbitMQ
-- ✅ **SOLID** - Princípios aplicados em toda a solução
-- ✅ **Dapper** - Queries otimizadas para projeções
-- ✅ **MediatR** - Barramento in-process
-- ✅ **Result Pattern** - Sem exceptions para fluxo de negócio
-- ✅ **FluentValidation** - Pipeline de validação
-- ✅ **Middleware** - Tratamento global de exceções
-- ✅ **Health Checks** - Monitoramento de dependências
-- ✅ **Swagger** - Documentação completa da API
-- ✅ **Testes Unitários** - Cobertura de domínio e aplicação
-- ✅ **Testes de Integração** - Validação do fluxo completo
-- ✅ **Docker** - Containerização completa
-- ✅ **CORS** - Configurado para cross-origin
-- ✅ **Logging** - Estruturado com ILogger
-
-## 🎯 Próximos Passos (Melhorias Futuras)
-
-- [ ] Implementar autenticação e autorização (JWT)
-- [ ] Adicionar rate limiting
-- [ ] Implementar cache com Redis
-- [ ] Adicionar observabilidade (OpenTelemetry)
-- [ ] Implementar retry policies com Polly
-- [ ] Circuit breaker para resiliência
-- [ ] Implementar idempotência
-- [ ] Adicionar métricas com Prometheus
-- [ ] CI/CD pipeline
-- [ ] Kubernetes manifests
-
-## 📝 Licença
-
-MIT
